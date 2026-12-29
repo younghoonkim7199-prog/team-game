@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Tug</title>
+<style>
+  :root { --red: #d94141; --blue: #2f6fd6; --ink: #1d1d1f; --bg: #f4f1ea; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--ink);
+         min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 16px; }
+  h1 { margin: 0; font-size: 2.2rem; }
+  p.help { margin: 0; text-align: center; max-width: 34rem; }
+  #field { position: relative; width: min(720px, 100%); height: 90px; border-radius: 12px; overflow: hidden;
+           background: linear-gradient(90deg, #f6d4d4 0 25%, #fff 25% 75%, #d4e0f6 75%); border: 2px solid var(--ink); }
+  #rope { position: absolute; top: 50%; left: 0; right: 0; height: 8px; margin-top: -4px; background: #8a6a3c; }
+  #marker { position: absolute; top: 15px; width: 20px; height: 60px; margin-left: -10px; background: var(--ink);
+            border-radius: 4px; left: 50%; transition: left 60ms linear; }
+  .lines { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); opacity: .4; }
+  #controls { display: flex; gap: 16px; }
+  button { font: inherit; font-size: 1.2rem; font-weight: 700; padding: 18px 28px; border: 0; border-radius: 10px; color: #fff; cursor: pointer; }
+  button:active { transform: scale(.96); }
+  button:disabled { opacity: .35; cursor: default; }
+  #red { background: var(--red); } #blue { background: var(--blue); }
+  #start { background: var(--ink); }
+  #status { font-size: 1.3rem; font-weight: 600; min-height: 1.6em; }
+  #score { font-size: 1.1rem; }
+  #red, #blue { touch-action: none; user-select: none; -webkit-user-select: none; }
+  @media (max-width: 360px) { #controls { gap: 8px; } button { padding: 18px 12px; } }
+</style>
+</head>
+<body>
+  <h1>Team Tug</h1>
+  <p class="help">Red presses <kbd>A</kbd> (or the red button). Blue presses <kbd>L</kbd> (or the blue button).
+     Pull the marker into your coloured zone to win the round.</p>
+  <div id="field" aria-label="Rope">
+    <div class="lines" style="left:25%"></div><div class="lines" style="left:75%"></div>
+    <div id="rope"></div><div id="marker"></div>
+  </div>
+  <div id="status">Press Start</div>
+  <div id="controls">
+    <button id="red" disabled>Red pull (A)</button>
+    <button id="start">Start</button>
+    <button id="blue" disabled>Blue pull (L)</button>
+  </div>
+  <div id="score">Red 0 – 0 Blue</div>
+<script>
+  const STEP = 2;           // percent moved per press
+  const WIN_LEFT = 25, WIN_RIGHT = 75;
+  let pos = 50, playing = false, score = { red: 0, blue: 0 };
+  const $ = id => document.getElementById(id);
+
+  function render() {
+    $('marker').style.left = pos + '%';
+    $('score').textContent = `Red ${score.red} – ${score.blue} Blue`;
+  }
+  function setPlaying(on) {
+    playing = on;
+    $('red').disabled = $('blue').disabled = !on;
+    $('start').disabled = on;
+  }
+  function start() {
+    pos = 50; setPlaying(true);
+    $('status').textContent = 'Pull!';
+    render();
+  }
+  function pull(team) {
+    if (!playing) return;
+    pos += team === 'red' ? -STEP : STEP;
+    if (pos <= WIN_LEFT || pos >= WIN_RIGHT) {
+      const winner = pos <= WIN_LEFT ? 'red' : 'blue';
+      score[winner]++;
+      setPlaying(false);
+      $('status').textContent = (winner === 'red' ? 'Red' : 'Blue') + ' wins the round!';
+      $('start').textContent = 'Next round';
+    }
+    render();
+  }
+  $('start').addEventListener('click', start);
+  for (const team of ['red', 'blue']) {
+    // pointerdown, not click: browsers send no click when two fingers overlap.
+    $(team).addEventListener('pointerdown', e => { if (e.button === 0) pull(team); });
+    // Keyboard and assistive-tech presses arrive as clicks with detail 0.
+    $(team).addEventListener('click', e => { if (e.detail === 0) pull(team); });
+    // Holding Enter would otherwise repeat the click.
+    $(team).addEventListener('keydown', e => { if (e.repeat && e.key === 'Enter') e.preventDefault(); });
+  }
+  document.addEventListener('keydown', e => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 'a') pull('red');
+    if (k === 'l') pull('blue');
+  });
+  render();
+</script>
+</body>
+</html>
