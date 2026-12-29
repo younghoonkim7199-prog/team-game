@@ -25,6 +25,8 @@
   #start { background: var(--ink); }
   #status { font-size: 1.3rem; font-weight: 600; min-height: 1.6em; }
   #score { font-size: 1.1rem; }
+  #red, #blue { touch-action: none; user-select: none; -webkit-user-select: none; }
+  @media (max-width: 360px) { #controls { gap: 8px; } button { padding: 18px 12px; } }
 </style>
 </head>
 <body>
@@ -75,10 +77,16 @@
     render();
   }
   $('start').addEventListener('click', start);
-  $('red').addEventListener('click', () => pull('red'));
-  $('blue').addEventListener('click', () => pull('blue'));
+  for (const team of ['red', 'blue']) {
+    // pointerdown, not click: browsers send no click when two fingers overlap.
+    $(team).addEventListener('pointerdown', e => { if (e.button === 0) pull(team); });
+    // Keyboard and assistive-tech presses arrive as clicks with detail 0.
+    $(team).addEventListener('click', e => { if (e.detail === 0) pull(team); });
+    // Holding Enter would otherwise repeat the click.
+    $(team).addEventListener('keydown', e => { if (e.repeat && e.key === 'Enter') e.preventDefault(); });
+  }
   document.addEventListener('keydown', e => {
-    if (e.repeat) return;
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key.toLowerCase();
     if (k === 'a') pull('red');
     if (k === 'l') pull('blue');
