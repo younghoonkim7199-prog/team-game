@@ -193,7 +193,7 @@ AskUserQuestion([
     options: [
       { label: "Claude", description: "review.models.claude — defaults to session model when unset" },
       { label: "Codex", description: "review.models.codex — bare model id injected into --model, e.g. 'gpt-5'" },
-      { label: "OpenCode", description: "review.models.opencode — bare model id injected into --model, e.g. 'claude-sonnet-4'" }
+      { label: "OpenCode", description: "review.models.opencode — bare model id injected into --model, e.g. 'claude-sonnet-5-6'" }
     ]
   }
 ])

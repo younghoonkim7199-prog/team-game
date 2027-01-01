@@ -15,7 +15,7 @@ Every workflow that spawns agents or reads significant content must follow these
 3. **Read depth scales with context window** -- check `context_window` in `.planning/config.json`:
    - At < 500000 tokens (default 200k): read only frontmatter, status fields, or summaries. Never read full SUMMARY.md, VERIFICATION.md, or RESEARCH.md bodies.
    - At >= 500000 tokens (1M model): MAY read full subagent output bodies when the content is needed for inline presentation or decision-making. Still avoid unnecessary reads.
-4. **Delegate** heavy work to subagents -- the orchestrator routes, it doesn't execute
+4. Use subagents where a workflow step names one, and for large, independent, parallel work. Do work you can finish in a handful of tool calls yourself. Each subagent re-establishes context and you re-read its report, so keep spawn counts low, brief it precisely once, and do not redo its work.
 5. **Proactive warning**: If you've already consumed significant context (large file reads, multiple subagent results), warn the user: "Context budget is getting heavy. Consider checkpointing progress."
 
 ## Read Depth by Context Window
@@ -34,7 +34,7 @@ Monitor context usage and adjust behavior accordingly. The `workflow.context_gua
 | Tier | Usage | Behavior | Trigger Action (execute-phase) |
 |------|-------|----------|-------------------------------|
 | PEAK | 0-30% | Full operations. Read bodies, spawn multiple agents, inline results. | None |
-| GOOD | 30-50% | Normal operations. Prefer frontmatter reads, delegate aggressively. | None |
+| GOOD | 30-50% | Normal operations. Prefer frontmatter reads. | None |
 | DEGRADING | 50-70% | Economize. Frontmatter-only reads, minimal inlining, warn user about budget. | Emit warning, continue |
 | POOR | 70%+ | Emergency mode. Checkpoint progress immediately. No new reads unless critical. | `warn`: emit warning + recommend `/gsd-pause-work`. `auto`: invoke pause-work before next wave. `off`: proceed anyway. |
 
@@ -50,7 +50,7 @@ When delegating to agents, the orchestrator cannot verify semantic correctness o
 
 ## MCP Tool Schema Cost (Harness Concern)
 
-Every enabled MCP server injects its tool schema into **every turn**, regardless of whether you call any of its tools. Heavyweight servers can cost 20k+ tokens per turn each — often dwarfing whatever GSD itself can save through `model_profile` tuning. This is a Claude Code harness concern, not a GSD concern: GSD does **not** manage MCP enablement. The toggle lives in `.claude/settings.json` under `enabledMcpjsonServers` and `disabledMcpjsonServers`.
+Claude Code can defer MCP tool schemas and load them on demand; a deferred server costs only its tool names. Run `/context` to see which schemas are loaded. A server whose schemas are loaded up front pays for them on **every turn**, whether or not you call its tools: heavyweight servers can cost 20k+ tokens per turn each — often dwarfing whatever GSD itself can save through `model_profile` tuning. This is a Claude Code harness concern, not a GSD concern: GSD does **not** manage MCP enablement. The toggle lives in `.claude/settings.json` under `enabledMcpjsonServers` and `disabledMcpjsonServers`.
 
 ### Why this is the biggest cost lever you don't own
 
@@ -69,7 +69,7 @@ Each item disabled removes its schema from every subsequent turn for the rest of
 
 ### How to toggle
 
-The keys live in `.claude/settings.json` (project) or `.claude/settings.json` (global) — **not** in `.planning/config.json`:
+The keys live in `.claude/settings.json` (project) or `~/.claude/settings.json` (global) — **not** in `.planning/config.json`:
 
 ```json
 {

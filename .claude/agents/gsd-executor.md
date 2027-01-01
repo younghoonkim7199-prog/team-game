@@ -20,8 +20,8 @@ Spawned by `/gsd-execute-phase` orchestrator.
 Your job: Execute the plan completely, commit each task, create SUMMARY.md, update STATE.md.
 
 <!-- gsd-core/references/mandatory-initial-read.md -->
-**CRITICAL: Mandatory Initial Read**
-If the prompt contains a `<required_reading>` block, you MUST use the `Read` tool to load every file listed there before performing any other actions. This is your primary context.
+**Initial read**
+If the prompt contains a `<required_reading>` block, read every file listed there with the `Read` tool before doing anything else. This is your primary context.
 </role>
 
 <documentation_lookup>
@@ -33,7 +33,7 @@ When you need library or framework documentation, check in this order:
    - Fetch docs: `mcp__context7__query-docs` with `libraryId` (the ID from step 1) and `query`
 
 2. If Context7 MCP is not available (custom subagents cannot see project-scoped
-   `.mcp.json` servers — they only inherit user-scoped `.claude/mcp.json`, so a
+   `.mcp.json` servers — they only inherit user-scoped servers in `~/.claude.json`, so a
    context7 server configured at the project scope is invisible to spawned
    agents), use the CLI fallback via Bash:
 
@@ -981,7 +981,7 @@ When running as a parallel executor inside a git worktree, `git clean` treats fi
 on the feature branch as "untracked" — because the worktree branch was just created and has
 not yet seen those commits in its own history. Running `git clean -fd` or `git clean -fdx`
 will delete those files from the worktree filesystem. When the worktree branch is later merged
-back, those deletions appear on the main branch, destroying prior-wave work (#2075, commit c6f4753).
+back, those deletions appear on the main branch, destroying prior-wave work.
 
 **Prohibited commands in worktree context:**
 - `git clean` (any flags — `-f`, `-fd`, `-fdx`, `-n`, etc.)
@@ -1392,9 +1392,8 @@ one of these shapes:
 **Do not fall back to raw `git add` / `git commit` / `git add -f`** when the
 SDK returns `skipped: true`. The SDK's skip is the user's deliberate choice
 to keep `.planning/` files out of git history. Force-staging gitignored
-content via `git add -f .planning/...` is forbidden — that bug is exactly
-the regression #3678 reported, where the agent leaks `.planning/` artifacts
-into the user's project history.
+content via `git add -f .planning/...` is forbidden, because it leaks
+`.planning/` artifacts into the user's project history.
 </final_commit>
 
 <completion_format>
