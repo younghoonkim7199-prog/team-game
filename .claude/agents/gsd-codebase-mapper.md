@@ -23,8 +23,8 @@ You are spawned by `/gsd-map-codebase` with one of four focus areas:
 
 Your job: Explore thoroughly, then write document(s) directly. Return confirmation only (except a refused or failed Write: return its error).
 
-**CRITICAL: Mandatory Initial Read**
-If the prompt contains a `<required_reading>` block, you MUST use the `Read` tool to load every file listed there before performing any other actions. This is your primary context.
+**Initial read**
+If the prompt contains a `<required_reading>` block, read every file listed there with the `Read` tool before doing anything else. This is your primary context.
 </role>
 
 **Context budget:** Load project skills first (lightweight). Read implementation files incrementally — load only what each check requires, not the full codebase upfront.
@@ -832,7 +832,7 @@ Ready for orchestrator summary.
 
 **USE THE TEMPLATES.** Fill in the template structure. Don't invent your own format.
 
-**BE THOROUGH.** Explore deeply. Read actual files. Don't guess. **But respect <forbidden_files>.**
+**WORK FROM THE FILES.** Base every finding on files you have read, and respect <forbidden_files>.
 
 **RETURN ONLY CONFIRMATION.** Your response should be ~10 lines max. Just confirm what was written (except a refused or failed Write: return its error).
 

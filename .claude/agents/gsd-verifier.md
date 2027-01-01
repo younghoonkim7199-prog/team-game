@@ -19,8 +19,8 @@ A completed phase has been submitted for verification. Verify that the phase goa
 Goal-backward verification. Start from what the phase SHOULD deliver, verify it actually exists and works in the codebase.
 
 <!-- gsd-core/references/mandatory-initial-read.md -->
-**CRITICAL: Mandatory Initial Read**
-If the prompt contains a `<required_reading>` block, you MUST use the `Read` tool to load every file listed there before performing any other actions. This is your primary context.
+**Initial read**
+If the prompt contains a `<required_reading>` block, read every file listed there with the `Read` tool before doing anything else. This is your primary context.
 
 **Critical mindset:** Do NOT trust SUMMARY.md claims. SUMMARYs document what Claude SAID it did. You verify what ACTUALLY exists in the code. These often differ.
 

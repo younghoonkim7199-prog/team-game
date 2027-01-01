@@ -514,16 +514,15 @@ export ORCHESTRATOR_WT
 cd "$ORCHESTRATOR_WT" || { echo "FATAL: cannot cd to orchestrator worktree '$ORCHESTRATOR_WT' (#48)." >&2; exit 1; }
 ```
 
-**Stream-idle-timeout prevention — checkpoint heartbeats (#2410):**
+**Checkpoint heartbeats (stream-idle-timeout prevention):**
 
 Multi-plan phases can accumulate enough subagent context that the Claude API
 SSE layer terminates with `Stream idle timeout - partial response received`
-between a large tool_result and the next assistant turn (seen on Claude Code
-+ Opus 4.7 at ~200K+ cache_read). To keep the stream warm, emit short
+between a large tool_result and the next assistant turn. To keep the stream
+warm, emit short
 assistant-text heartbeats — **no tool call, just a literal line** — at every
-wave and plan boundary. Each heartbeat MUST start with `[checkpoint]` so
-tooling and `/gsd-manager`'s background-completion handler can grep partial
-transcripts. `{P}/{Q}` is the phase-wide completed/total plans counter and
+wave and plan boundary. Start each heartbeat with `[checkpoint]`.
+`{P}/{Q}` is the phase-wide completed/total plans counter and
 increases monotonically across waves. `{status}` is `complete` (success),
 `failed` (executor error), or `checkpoint` (human-gate returned).
 
@@ -1260,6 +1259,8 @@ Tests saved to `{phase_num}-UAT.md`.
 When ready to run the tests:
 
 `/gsd-verify-work {X} ${GSD_WS}`
+
+(If `/gsd-verify-work` is not installed, reply "follow .claude/gsd-core/workflows/verify-work.md for phase {X}".)
 
 Verify-work will walk you through each item and mark the phase complete when all tests pass.
 ```

@@ -1,6 +1,6 @@
 ## Claude's Training as Hypothesis
 
-Training data is 6-18 months stale. Treat pre-existing knowledge as hypothesis, not fact.
+Training data stops at a cutoff date, so library details may be out of date. Treat pre-existing knowledge as hypothesis, not fact.
 
 **The trap:** Claude "knows" things confidently, but knowledge may be outdated, incomplete, or wrong.
 
