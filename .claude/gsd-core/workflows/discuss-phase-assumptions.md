@@ -7,7 +7,7 @@ believe based on evidence, and ask the user only to correct what's wrong.
 </purpose>
 
 <available_agent_types>
-Valid GSD subagent types (use exact names — do not fall back to 'general-purpose'):
+Valid GSD subagent types (use exact names — do not fall back to 'general-purpose', except in the `external_research` step, which names it):
 - gsd-assumptions-analyzer — Analyzes codebase to surface implementation assumptions
 </available_agent_types>
 
